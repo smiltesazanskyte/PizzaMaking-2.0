@@ -140,3 +140,5 @@ crashlytics-build.properties
 .vscode/
 Builds/
 Build/
+
+.DS_Store
