@@ -1,56 +1,130 @@
-using System.Collections;
+using System;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-public class CookPizza : MonoBehaviour
+[RequireComponent(typeof(BoxCollider))]
+public sealed class CookPizza : MonoBehaviour
 {
-    public GameObject rawPizza;
-    public GameObject mushroomLayer;
-    public GameObject cookedPizza;
+    [SerializeField] PizzaAssembly rawPizza;
+    [SerializeField] Collider rawPizzaCollider;
+    [SerializeField] GameObject margherita;
+    [SerializeField] GameObject bbqChicken;
+    [SerializeField] GameObject hawaiian;
 
-    public Renderer bakeIndicator;
+    const double BakeSeconds = 3d;
 
-    private bool pizzaInOven = false;
-    private bool isBaking = false;
+    BoxCollider ovenZone;
+    XRGrabInteractable rawGrab;
+    GameObject bakingResult;
+    double bakeStarted;
+    bool baked;
+    bool rejected;
+    Pose[] landingPoses;
 
-    private void Start()
+    public event Action Rejected;
+    public GameObject CookedPizza { get; private set; }
+
+    GameObject[] CookedOptions => new[] { margherita, bbqChicken, hawaiian };
+
+    void Awake()
     {
-        bakeIndicator.material.DisableKeyword("_EMISSION");
+        ovenZone = GetComponent<BoxCollider>();
+        rawGrab = rawPizza.GetComponent<XRGrabInteractable>();
+        landingPoses = Array.ConvertAll(CookedOptions, pizza =>
+            new Pose(pizza.transform.localPosition, pizza.transform.localRotation));
     }
 
-    private void OnTriggerEnter(Collider other)
+    void OnTriggerStay(Collider other)
     {
-        if (other.gameObject == rawPizza && mushroomLayer.activeSelf)
+        if (baked || other != rawPizzaCollider)
+            return;
+
+        var result = ResultFor(rawPizza.Recipe);
+        if (rawGrab.isSelected || !PizzaCenterIsInside())
         {
-            pizzaInOven = true;
-            rawPizza.SetActive(false);
+            bakingResult = null;
+            rejected = false;
+            return;
+        }
+
+        if (result == null)
+        {
+            bakingResult = null;
+            if (!rejected)
+            {
+                rejected = true;
+                Rejected?.Invoke();
+            }
+            return;
+        }
+
+        double now = Time.fixedTimeAsDouble;
+        if (bakingResult != result)
+        {
+            bakingResult = result;
+            bakeStarted = now;
+            return;
+        }
+
+        if (now - bakeStarted < BakeSeconds)
+            return;
+
+        baked = true;
+        rawPizza.gameObject.SetActive(false);
+        CookedPizza = result;
+        result.SetActive(true);
+    }
+
+    void OnTriggerExit(Collider other)
+    {
+        if (other == rawPizzaCollider)
+        {
+            bakingResult = null;
+            rejected = false;
         }
     }
 
-    public void BakePizza()
+    public void ResetOven()
     {
-        if (pizzaInOven && !isBaking)
+        var options = CookedOptions;
+        for (int i = 0; i < options.Length; i++)
         {
-            StartCoroutine(Bake());
+            var pizza = options[i];
+            pizza.SetActive(false);
+            pizza.transform.SetLocalPositionAndRotation(landingPoses[i].position, landingPoses[i].rotation);
+            var body = pizza.GetComponent<Rigidbody>();
+            body.isKinematic = false;
+            body.useGravity = true;
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            var grab = pizza.GetComponent<XRGrabInteractable>();
+            foreach (var collider in grab.colliders)
+                collider.enabled = true;
+            grab.enabled = true;
         }
+
+        CookedPizza = null;
+        bakingResult = null;
+        baked = false;
+        rejected = false;
     }
 
-    private IEnumerator Bake()
+    void OnDisable()
     {
-        isBaking = true;
-
-        // Turn indicator ON
-        bakeIndicator.material.EnableKeyword("_EMISSION");
-
-        // Wait 3 seconds
-        yield return new WaitForSeconds(3f);
-
-        // Finish pizza
-        cookedPizza.SetActive(true);
-
-        // Turn indicator OFF
-        bakeIndicator.material.DisableKeyword("_EMISSION");
-
-        pizzaInOven = false;
-        isBaking = false;
+        bakingResult = null;
     }
+
+    bool PizzaCenterIsInside()
+    {
+        var localCenter = transform.InverseTransformPoint(rawPizzaCollider.bounds.center);
+        return new Bounds(ovenZone.center, ovenZone.size).Contains(localCenter);
+    }
+
+    GameObject ResultFor(PizzaRecipe recipe) => recipe switch
+    {
+        PizzaRecipe.Margherita => margherita,
+        PizzaRecipe.BBQChicken => bbqChicken,
+        PizzaRecipe.Hawaiian => hawaiian,
+        _ => null
+    };
 }

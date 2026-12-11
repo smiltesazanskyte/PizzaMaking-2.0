@@ -493,7 +493,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f647cc0545697264a9878224faada6d5, type: 3}
   m_Name: MetaQuestFeature Android
   m_EditorClassIdentifier: Unity.XR.OpenXR.Features.MetaQuestSupport::UnityEngine.XR.OpenXR.Features.MetaQuestSupport.MetaQuestFeature
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Meta Quest Support
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.metaquest
@@ -506,7 +506,7 @@ MonoBehaviour:
   targetDevices:
   - visibleName: Quest
     manifestName: quest
-    enabled: 1
+    enabled: 0
   - visibleName: Quest 2
     manifestName: quest2
     enabled: 1
@@ -542,7 +542,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6096094d69d82cc40947df806f66ab34, type: 3}
   m_Name: OpenXRCompositionLayersFeature Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.CompositionLayers.OpenXRCompositionLayersFeature
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Composition Layers Support
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.compositionlayers
@@ -1984,22 +1984,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
   - {fileID: 8132935320851211918}
-  - {fileID: -239384497000525598}
-  - {fileID: 4114222760655344156}
-  - {fileID: 337784852118052358}
-  - {fileID: -1202837039223007598}
+  - {fileID: 2830602289108870625}
+  - {fileID: 6643939739964274694}
+  - {fileID: 3075786927127736950}
+  - {fileID: 1154104650699077589}
   - {fileID: -6014530799395023204}
   - {fileID: 428432616718428821}
-  - {fileID: 5342627378841378927}
-  - {fileID: 1690887620538857977}
-  - {fileID: 3281321150736445668}
-  - {fileID: 927776898364389344}
-  - {fileID: -4074252892021582122}
-  - {fileID: -1125342393009680410}
-  - {fileID: -712394531241483463}
+  - {fileID: 8939233611153773202}
+  - {fileID: 8985634492434538008}
+  - {fileID: 8237874223818516945}
+  - {fileID: 9075811351347577499}
+  - {fileID: 7888189805048923985}
+  - {fileID: 3443576963820385900}
+  - {fileID: 77981318651894104}
   - {fileID: -6025967693884484905}
-  - {fileID: 5016445033747624751}
-  - {fileID: -2746847868013195826}
+  - {fileID: 5595045613417891213}
+  - {fileID: 2681801446704800069}
   - {fileID: 8015425614692102555}
   - {fileID: 6713892929070324751}
   - {fileID: 1587684680228434633}
@@ -2011,13 +2011,13 @@ MonoBehaviour:
   - {fileID: 4278920886835657868}
   - {fileID: -4889183719220187395}
   - {fileID: -2259324002796471662}
-  - {fileID: -1429074728309016603}
+  - {fileID: 8661150481396085493}
   - {fileID: -8586953332182726379}
   - {fileID: -8833120309033438273}
-  - {fileID: -4172881714857005067}
-  - {fileID: -6157767305458843924}
+  - {fileID: 723916397343278892}
+  - {fileID: 7652270657918370413}
   - {fileID: -2617744206447067709}
-  - {fileID: 3729192860163895655}
+  - {fileID: 4528454509151295029}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 1
